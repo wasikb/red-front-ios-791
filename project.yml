@@ -1,0 +1,24 @@
+name: RedFrontUprising
+options:
+  bundleIdPrefix: com.redfront
+  deploymentTarget:
+    iOS: "14.0"
+targets:
+  RedFrontUprising:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+      - path: www
+        type: folder
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.redfront.uprising
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO

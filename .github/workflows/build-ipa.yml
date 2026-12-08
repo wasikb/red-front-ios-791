@@ -1,0 +1,43 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Three.js and GLTFLoader
+        run: |
+          curl -fL -o www/three.min.js "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" ||           curl -fL -o www/three.min.js "https://unpkg.com/three@0.128.0/build/three.min.js"
+          curl -fL -o www/GLTFLoader.js "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" ||           curl -fL -o www/GLTFLoader.js "https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"
+
+      - name: Install XcodeGen and generate project
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild             -project RedFrontUprising.xcodeproj             -scheme RedFrontUprising             -configuration Release             -sdk iphoneos             -destination 'generic/platform=iOS'             CODE_SIGN_IDENTITY=""             CODE_SIGNING_REQUIRED=NO             CODE_SIGNING_ALLOWED=NO             CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos"             build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/RedFrontUprising.app Payload/
+          zip -r RedFrontUprising_v1.0.3.ipa Payload
+          ls -lh RedFrontUprising_v1.0.3.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RedFrontUprising_v1.0.3_ipa
+          path: RedFrontUprising_v1.0.3.ipa
+          retention-days: 30
