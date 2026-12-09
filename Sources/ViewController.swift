@@ -3,7 +3,7 @@ import WebKit
 
 class ViewController: UIViewController, WKNavigationDelegate {
     private var webView: WKWebView!
-    private let bundledBuild = 163
+    private let bundledBuild = 169
     private let otaBase = "http://138.16.191.232:8080"
 
     override var prefersStatusBarHidden: Bool { return true }
@@ -67,7 +67,7 @@ class ViewController: UIViewController, WKNavigationDelegate {
 
     private func checkOtaUpdate(port: UInt16) {
         guard let verURL = URL(string: "\(otaBase)/version.json?t=\(Int(Date().timeIntervalSince1970))") else { return }
-        var req = URLRequest(url: verURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3.0)
+        var req = URLRequest(url: verURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30.0)
         URLSession.shared.dataTask(with: req) { [weak self] data, resp, _ in
             guard let self = self, let data = data,
                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
@@ -76,7 +76,7 @@ class ViewController: UIViewController, WKNavigationDelegate {
             let curBuild = max(self.bundledBuild, UserDefaults.standard.integer(forKey: "rfu_ota_build"))
             guard remoteBuild > curBuild,
                   let htmlURL = URL(string: "\(self.otaBase)/index.html?b=\(remoteBuild)") else { return }
-            let htmlReq = URLRequest(url: htmlURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10.0)
+            let htmlReq = URLRequest(url: htmlURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30.0)
             URLSession.shared.dataTask(with: htmlReq) { hData, hResp, _ in
                 guard let hData = hData,
                       let hHttp = hResp as? HTTPURLResponse, hHttp.statusCode == 200,
