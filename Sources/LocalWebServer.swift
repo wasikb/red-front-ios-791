@@ -119,14 +119,14 @@ final class LocalWebServer {
             let end = min((bounds.count > 1 && !bounds[1].isEmpty) ? (Int(bounds[1]) ?? (total - 1)) : (total - 1), total - 1)
             if start >= 0 && start <= end && end < total {
                 body = fileData.subdata(in: start..<(end + 1))
-                headerStr = "HTTP/1.1 206 Partial Content\r\nContent-Type: \(mime)\r\nAccept-Ranges: bytes\r\nContent-Range: bytes \(start)-\(end)/\(total)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+                headerStr = "HTTP/1.1 206 Partial Content\r\nContent-Type: \(mime)\r\nAccept-Ranges: bytes\r\nContent-Range: bytes \(start)-\(end)/\(total)\r\nContent-Length: \(body.count)\r\nCache-Control: no-store, no-cache, must-revalidate\r\nConnection: close\r\n\r\n"
             } else {
                 body = fileData
-                headerStr = "HTTP/1.1 200 OK\r\nContent-Type: \(mime)\r\nAccept-Ranges: bytes\r\nContent-Length: \(total)\r\nConnection: close\r\n\r\n"
+                headerStr = "HTTP/1.1 200 OK\r\nContent-Type: \(mime)\r\nAccept-Ranges: bytes\r\nContent-Length: \(total)\r\nCache-Control: no-store, no-cache, must-revalidate\r\nConnection: close\r\n\r\n"
             }
         } else {
             body = fileData
-            headerStr = "HTTP/1.1 200 OK\r\nContent-Type: \(mime)\r\nAccept-Ranges: bytes\r\nContent-Length: \(total)\r\nConnection: close\r\n\r\n"
+            headerStr = "HTTP/1.1 200 OK\r\nContent-Type: \(mime)\r\nAccept-Ranges: bytes\r\nContent-Length: \(total)\r\nCache-Control: no-store, no-cache, must-revalidate\r\nConnection: close\r\n\r\n"
         }
 
         var response = Data(headerStr.utf8)
@@ -137,7 +137,7 @@ final class LocalWebServer {
     }
 
     private func sendNotFound(_ conn: NWConnection) {
-        let resp = Data("HTTP/1.1 404 Not Found\r\nContent-Length: 9\r\nConnection: close\r\n\r\nNot Found".utf8)
+        let resp = Data("HTTP/1.1 404 Not Found\r\nContent-Length: 9\r\nCache-Control: no-store, no-cache, must-revalidate\r\nConnection: close\r\n\r\nNot Found".utf8)
         conn.send(content: resp, completion: .contentProcessed { _ in conn.cancel() })
     }
 

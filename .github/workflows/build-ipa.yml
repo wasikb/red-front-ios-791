@@ -32,12 +32,12 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/Release-iphoneos/RedFrontUprising.app Payload/
-          zip -r RedFrontUprising_v1.0.3.ipa Payload
-          ls -lh RedFrontUprising_v1.0.3.ipa
+          zip -r RedFrontUprising_v1.3.33.ipa Payload
+          ls -lh RedFrontUprising_v1.3.33.ipa
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RedFrontUprising_v1.0.3_ipa
-          path: RedFrontUprising_v1.0.3.ipa
+          name: RedFrontUprising_v1.3.33_ipa
+          path: RedFrontUprising_v1.3.33.ipa
           retention-days: 30

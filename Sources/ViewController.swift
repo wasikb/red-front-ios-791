@@ -3,7 +3,7 @@ import WebKit
 
 class ViewController: UIViewController, WKNavigationDelegate {
     private var webView: WKWebView!
-    private let bundledBuild = 169
+    private let bundledBuild = 225
     private let otaBase = "http://138.16.191.232:8080"
 
     override var prefersStatusBarHidden: Bool { return true }
@@ -57,8 +57,9 @@ class ViewController: UIViewController, WKNavigationDelegate {
 
         if let wwwDir = Bundle.main.resourceURL?.appendingPathComponent("www") {
             LocalWebServer.shared.start(rootURL: wwwDir) { [weak self] port in
-                guard let self = self,
-                      let url = URL(string: "http://127.0.0.1:\(port)/index.html") else { return }
+                guard let self = self else { return }
+                let activeBuild = max(self.bundledBuild, savedBuild)
+                guard let url = URL(string: "http://127.0.0.1:\(port)/index.html?b=\(activeBuild)") else { return }
                 self.webView.load(URLRequest(url: url))
                 self.checkOtaUpdate(port: port)
             }
@@ -76,8 +77,11 @@ class ViewController: UIViewController, WKNavigationDelegate {
             let curBuild = max(self.bundledBuild, UserDefaults.standard.integer(forKey: "rfu_ota_build"))
             guard remoteBuild > curBuild,
                   let htmlURL = URL(string: "\(self.otaBase)/index.html?b=\(remoteBuild)") else { return }
-            let htmlReq = URLRequest(url: htmlURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30.0)
-            URLSession.shared.dataTask(with: htmlReq) { hData, hResp, _ in
+            let cfg = URLSessionConfiguration.ephemeral
+            cfg.timeoutIntervalForRequest = 60.0
+            cfg.timeoutIntervalForResource = 180.0
+            let htmlReq = URLRequest(url: htmlURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 120.0)
+            URLSession(configuration: cfg).dataTask(with: htmlReq) { hData, hResp, _ in
                 guard let hData = hData,
                       let hHttp = hResp as? HTTPURLResponse, hHttp.statusCode == 200,
                       hData.count > 50000,
